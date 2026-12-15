@@ -1,10 +1,7 @@
-import { execFile } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import os from 'node:os';
-import { promisify } from 'node:util';
+import { runCommand } from '@brpaz/vicinae-utils';
 import type { SystemInfo } from '../types';
-
-const execFileAsync = promisify(execFile);
 
 async function readFileSafe(path: string): Promise<string> {
   try {
@@ -38,7 +35,7 @@ async function getCpuInfo(): Promise<{
 
 async function getGpus(): Promise<string[]> {
   try {
-    const { stdout } = await execFileAsync('lspci', ['-mm']);
+    const stdout = await runCommand('lspci', ['-mm']);
     return stdout
       .split('\n')
       .filter((line) =>
@@ -89,12 +86,12 @@ interface DiskInfo {
 
 async function getDiskInfo(path: string): Promise<DiskInfo> {
   try {
-    const { stdout } = await execFileAsync('df', [
+    const stdout = await runCommand('df', [
       '-B1',
       '--output=size,used,avail,pcent',
       path,
     ]);
-    const line = stdout.trim().split('\n')[1] ?? '';
+    const line = stdout.split('\n')[1] ?? '';
     const [total, used, available, usePercent] = line.trim().split(/\s+/);
     return {
       total: Number(total) || 0,
